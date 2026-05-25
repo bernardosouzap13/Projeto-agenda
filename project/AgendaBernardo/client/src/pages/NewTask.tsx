@@ -1,26 +1,29 @@
 
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import type { CreateTaskData } from '../types/task';
+import { createTask } from '../services/task';
 
 const NewTask = () => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState<CreateTaskData>({
     name: '',
     description: '',
-    limitDate:'',
+    limitDate: '',
     priority: 0,
-
   });
 
   const handleChange = (field: keyof CreateTaskData, value: string) => {
     setFormData((currentData) => ({
       ...currentData,
-      [field]: value,
+      [field]: field === 'priority' ? Number(value) : value,
     }));
   };
 
-  const handleSave = () => {
-    if (!formData.name || !formData.description || !formData.limitDate) return;
-    console.log(formData); // aqui você vai chamar a função/API que salva a tarefa
+  const handleSave = async () => {
+    if (!formData.name || !formData.limitDate || !formData.priority) return;
+    await createTask(formData);
+    navigate('/');
   };
 
   return (
